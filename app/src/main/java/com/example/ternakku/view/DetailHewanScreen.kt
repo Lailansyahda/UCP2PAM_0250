@@ -1,3 +1,4 @@
+
 package com.example.ternakku.view
 
 import androidx.compose.foundation.clickable
@@ -68,14 +69,18 @@ fun DetailHewanScreen(
             }
         }
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(
+            modifier = Modifier.height(12.dp)
+        )
 
         if (state.loading) {
             Box(
                 modifier = Modifier.fillMaxWidth(),
                 contentAlignment = Alignment.Center
             ) {
-                CircularProgressIndicator(color = Maroon)
+                CircularProgressIndicator(
+                    color = Maroon
+                )
             }
         }
 
@@ -88,6 +93,7 @@ fun DetailHewanScreen(
                     containerColor = MaterialTheme.colorScheme.surface
                 )
             ) {
+
                 Column(
                     modifier = Modifier.padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -112,7 +118,9 @@ fun DetailHewanScreen(
 
                     Text("Status: ${hewan.status}")
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(
+                        modifier = Modifier.height(8.dp)
+                    )
 
                     TernakButton(
                         text = "Edit Data Hewan",

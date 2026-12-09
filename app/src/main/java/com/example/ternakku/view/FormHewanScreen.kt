@@ -1,3 +1,4 @@
+
 package com.example.ternakku.view
 
 import androidx.compose.foundation.clickable
@@ -27,8 +28,10 @@ private fun dateToMillis(date: String?): Long? {
             "yyyy-MM-dd",
             Locale.US
         )
+
         formatter.isLenient = false
         formatter.timeZone = TimeZone.getTimeZone("UTC")
+
         formatter.parse(date)?.time
     } catch (e: Exception) {
         null
@@ -40,12 +43,16 @@ private fun millisToDate(millis: Long): String {
         "yyyy-MM-dd",
         Locale.US
     )
+
     formatter.timeZone = TimeZone.getTimeZone("UTC")
+
     return formatter.format(Date(millis))
 }
 
 private fun formatHarga(value: String): String {
     val digits = value.filter { it.isDigit() }
+
+    if (digits.isEmpty()) return ""
 
     return digits
         .reversed()
@@ -163,6 +170,7 @@ fun FormHewanScreen(
                 label = "Jenis Hewan"
             )
 
+            // TANGGAL LAHIR
             OutlinedTextField(
                 value = tanggal,
                 onValueChange = {},
@@ -187,9 +195,11 @@ fun FormHewanScreen(
                     }
                 },
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(14.dp)
+                shape = RoundedCornerShape(14.dp),
+                enabled = !loading
             )
 
+            // HARGA
             OutlinedTextField(
                 value = harga,
                 onValueChange = {
@@ -198,15 +208,22 @@ fun FormHewanScreen(
                 label = {
                     Text("Harga (Rp)")
                 },
+                placeholder = {
+                    Text("Masukkan harga hewan")
+                },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
-                shape = RoundedCornerShape(14.dp)
+                shape = RoundedCornerShape(14.dp),
+                enabled = !loading
             )
 
+            // STATUS
             ExposedDropdownMenuBox(
                 expanded = showStatusMenu,
                 onExpandedChange = {
-                    showStatusMenu = !showStatusMenu
+                    if (!loading) {
+                        showStatusMenu = !showStatusMenu
+                    }
                 }
             ) {
                 OutlinedTextField(
@@ -224,7 +241,8 @@ fun FormHewanScreen(
                     modifier = Modifier
                         .menuAnchor()
                         .fillMaxWidth(),
-                    shape = RoundedCornerShape(14.dp)
+                    shape = RoundedCornerShape(14.dp),
+                    enabled = !loading
                 )
 
                 ExposedDropdownMenu(
@@ -234,7 +252,6 @@ fun FormHewanScreen(
                     }
                 ) {
                     listOf("Tersedia", "Terjual").forEach { pilihan ->
-
                         DropdownMenuItem(
                             text = {
                                 Text(pilihan)
@@ -248,7 +265,9 @@ fun FormHewanScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(
+                modifier = Modifier.height(4.dp)
+            )
 
             TernakButton(
                 text = if (loading) {
@@ -267,9 +286,17 @@ fun FormHewanScreen(
                 },
                 enabled = !loading
             )
+
+            if (loading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                    color = Maroon
+                )
+            }
         }
     }
 
+    // POPUP KALENDER
     if (showDatePicker) {
         DatePickerDialog(
             onDismissRequest = {
@@ -281,10 +308,14 @@ fun FormHewanScreen(
                         datePickerState.selectedDateMillis?.let {
                             tanggal = millisToDate(it)
                         }
+
                         showDatePicker = false
                     }
                 ) {
-                    Text("Pilih", color = Maroon)
+                    Text(
+                        "Pilih",
+                        color = Maroon
+                    )
                 }
             },
             dismissButton = {
@@ -293,7 +324,10 @@ fun FormHewanScreen(
                         showDatePicker = false
                     }
                 ) {
-                    Text("Batal", color = Maroon)
+                    Text(
+                        "Batal",
+                        color = Maroon
+                    )
                 }
             }
         ) {

@@ -1,11 +1,15 @@
+
 package com.example.ternakku.uicontroller
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import androidx.navigation.compose.NavHost
@@ -15,6 +19,8 @@ import com.example.ternakku.uicontroller.route.DestinasiNavigasi
 import com.example.ternakku.view.*
 import com.example.ternakku.viewmodel.AuthViewModel
 import com.example.ternakku.viewmodel.HewanViewModel
+
+private val MaroonSnackbar = Color(0xFF762E40)
 
 @Composable
 fun AppNavigation(
@@ -30,6 +36,29 @@ fun AppNavigation(
         SnackbarHostState()
     }
 
+    // Notifikasi Login dan Register
+    LaunchedEffect(authState.message) {
+        authState.message?.let { message ->
+            snackbarHostState.showSnackbar(
+                message = message,
+                duration = SnackbarDuration.Short
+            )
+            authViewModel.clearMessage()
+        }
+    }
+
+    // Notifikasi Data Hewan
+    LaunchedEffect(hewanState.message) {
+        hewanState.message?.let { message ->
+            snackbarHostState.showSnackbar(
+                message = message,
+                duration = SnackbarDuration.Short
+            )
+            hewanViewModel.clearMessage()
+        }
+    }
+
+    // Navigasi Login dan Dashboard
     LaunchedEffect(authState.loggedIn) {
         val destination = if (authState.loggedIn) {
             DestinasiNavigasi.DASHBOARD
@@ -45,18 +74,18 @@ fun AppNavigation(
         }
     }
 
-    LaunchedEffect(hewanState.message) {
-        hewanState.message?.let { message ->
-            snackbarHostState.showSnackbar(message)
-            hewanViewModel.clearMessage()
-        }
-    }
-
     Scaffold(
         snackbarHost = {
             SnackbarHost(
                 hostState = snackbarHostState
-            )
+            ) { snackbarData ->
+                Snackbar(
+                    snackbarData = snackbarData,
+                    containerColor = MaroonSnackbar,
+                    contentColor = Color.White,
+                    actionColor = Color.White
+                )
+            }
         }
     ) { innerPadding ->
 
@@ -66,7 +95,7 @@ fun AppNavigation(
             modifier = Modifier.padding(innerPadding)
         ) {
 
-            // HALAMAN LOGIN
+            // LOGIN
             composable(DestinasiNavigasi.LOGIN) {
                 LoginScreen(
                     state = authState,
@@ -82,7 +111,7 @@ fun AppNavigation(
                 )
             }
 
-            // HALAMAN REGISTER
+            // REGISTER
             composable(DestinasiNavigasi.REGISTER) {
                 RegisterScreen(
                     state = authState,
@@ -100,7 +129,7 @@ fun AppNavigation(
                 )
             }
 
-            // HALAMAN DASHBOARD
+            // DASHBOARD
             composable(DestinasiNavigasi.DASHBOARD) {
                 DashboardScreen(
                     onOpenData = {

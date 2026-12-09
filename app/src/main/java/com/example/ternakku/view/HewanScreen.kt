@@ -1,3 +1,4 @@
+
 package com.example.ternakku.view
 
 import androidx.compose.foundation.clickable
@@ -166,7 +167,6 @@ fun HewanScreen(
                                     modifier = Modifier.height(8.dp)
                                 )
 
-                                // TOMBOL HAPUS
                                 Button(
                                     onClick = {
                                         selectedId = hewan.id
